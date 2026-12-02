@@ -1,34 +1,41 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { test as base, type Page } from '@playwright/test';
 import { LoginPage } from './pages/LoginPage';
+
+const authDir = path.resolve(__dirname, '../playwright/.auth');
+const storageStatePath = path.join(authDir, 'user.json');
+const sessionStoragePath = path.join(authDir, 'session.json');
 
 type TechShopFixtures = {
   authenticatedPage: Page;
 };
 
-function getRequiredCredentials(): { email: string; password: string } {
-  const email = process.env.TEST_EMAIL;
-  const password = process.env.TEST_PASSWORD;
-
-  if (!email || !password) {
-    throw new Error(
-      'TEST_EMAIL and TEST_PASSWORD environment variables must be set before running tests.'
-    );
-  }
-
-  return { email, password };
-}
-
 /**
  * Shared Playwright fixtures for authenticated feature specs (catalog, cart, checkout).
- * Overrides `page` so any test requesting `{ page }` starts already signed in.
+ * Reuses the auth state captured by `auth.setup.ts` instead of logging in through the UI
+ * before every test.
  */
 export const test = base.extend<TechShopFixtures>({
-  page: async ({ page }, use) => {
-    const { email, password } = getRequiredCredentials();
-    const loginPage = new LoginPage(page);
+  storageState: async ({}, use) => {
+    await use(fs.existsSync(storageStatePath) ? storageStatePath : undefined);
+  },
 
+  page: async ({ page }, use) => {
+    if (fs.existsSync(sessionStoragePath)) {
+      const sessionData = JSON.parse(fs.readFileSync(sessionStoragePath, 'utf-8')) as Record<
+        string,
+        string
+      >;
+      await page.addInitScript((entries: Record<string, string>) => {
+        for (const [key, value] of Object.entries(entries)) {
+          sessionStorage.setItem(key, value);
+        }
+      }, sessionData);
+    }
+
+    const loginPage = new LoginPage(page);
     await loginPage.goto();
-    await loginPage.login(email, password);
     await loginPage.catalogHeading.waitFor({ state: 'visible' });
 
     await use(page);

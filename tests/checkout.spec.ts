@@ -91,7 +91,7 @@ test.describe('Checkout', () => {
     });
 
     // Data-driven validation matrix for negative field formats (all blocked by CHK-POS-01).
-    const invalidFieldCases = [
+    const invalidFieldCases: Array<{ id: string; title: string; overrides: Record<string, string> }> = [
       { id: 'CHK-NEG-02', title: 'Checkout rejects invalid email format', overrides: { 'Email Address': 'not-an-email' } },
       { id: 'CHK-NEG-03', title: 'Checkout rejects phone numbers that are not 10 digits', overrides: { 'Phone Number': '123' } },
       { id: 'CHK-NEG-04', title: 'Checkout rejects card numbers that are not 16 digits', overrides: { 'Card Number': '123' } },
@@ -109,7 +109,7 @@ test.describe('Checkout', () => {
 
   test.describe('Edge', () => {
     // Data-driven boundary validation matrix (all blocked by CHK-POS-01).
-    const boundaryCases = [
+    const boundaryCases: Array<{ id: string; title: string; overrides: Record<string, string> }> = [
       { id: 'CHK-EDGE-01a', title: 'Checkout rejects past card expiry date', overrides: { Expiry: '01/20' } },
       { id: 'CHK-EDGE-01b', title: 'Checkout rejects invalid card expiry month', overrides: { Expiry: '99/99' } },
       { id: 'CHK-EDGE-02a', title: 'Checkout rejects 15-digit card number', overrides: { 'Card Number': '123456789012345' } },

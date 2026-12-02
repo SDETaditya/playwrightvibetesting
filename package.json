@@ -7,7 +7,10 @@
     "doc": "docs",
     "test": "tests"
   },
-  "scripts": {},
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint tests playwright.config.ts"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SDETaditya/playwrightvibetesting.git"
@@ -20,6 +23,10 @@
   "homepage": "https://github.com/SDETaditya/playwrightvibetesting#readme",
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-plugin-playwright": "^2.12.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
   }
 }
