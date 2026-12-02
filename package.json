@@ -1,0 +1,25 @@
+{
+  "name": "playwrightvibetesting",
+  "version": "1.0.0",
+  "description": "Resources for the Udemy course. Everything you need to follow along is in this repo.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SDETaditya/playwrightvibetesting.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/SDETaditya/playwrightvibetesting/issues"
+  },
+  "homepage": "https://github.com/SDETaditya/playwrightvibetesting#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11"
+  }
+}

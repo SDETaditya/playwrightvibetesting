@@ -110,7 +110,12 @@ function fixedLogin() {
   markInput('login-pass', !pass);
   if (!user || !pass) valid = false;
 
-  if (!valid) return;
+  if (!valid) {
+    const errEl = document.getElementById('login-error');
+    document.getElementById('login-error-text').textContent = 'Username and password are required.';
+    errEl.classList.remove('hidden');
+    return;
+  }
 
   if (!VALID_USERS.includes(user) || pass !== 'password123') {
     const errEl = document.getElementById('login-error');
@@ -123,6 +128,7 @@ function fixedLogin() {
 
   document.getElementById('login-error').classList.add('hidden');
   isLoggedIn = true;
+  sessionStorage.setItem('techshop_logged_in', 'true');
   showPage('products');
 }
 
@@ -339,10 +345,17 @@ function fixedPlaceOrder() {
     { id: 'co-city',      errId: 'err-city',       test: v => v.trim().length > 0 },
     { id: 'co-zip',       errId: 'err-zip',        test: v => /^\d{4,10}$/.test(v.trim()) },
     { id: 'co-email',     errId: 'err-email',      test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
-    { id: 'co-phone',     errId: 'err-phone',      test: v => /^[\d\s\-\+\(\)]{7,20}$/.test(v.trim()) },
+    { id: 'co-phone',     errId: 'err-phone',      test: v => v.replace(/\D/g, '').length === 10 },
     { id: 'co-card',      errId: 'err-card',       test: v => v.replace(/\s/g, '').length === 16 },
-    { id: 'co-expiry',    errId: 'err-expiry',     test: v => /^\d{2}\/\d{2}$/.test(v.trim()) },
-    { id: 'co-cvv',       errId: 'err-cvv',        test: v => /^\d{3,4}$/.test(v.trim()) },
+    { id: 'co-expiry',    errId: 'err-expiry',     test: v => {
+      const m = /^(\d{2})\/(\d{2})$/.exec(v.trim());
+      if (!m) return false;
+      const mm = Number(m[1]), yy = 2000 + Number(m[2]);
+      if (mm < 1 || mm > 12) return false;
+      const now = new Date();
+      return yy > now.getFullYear() || (yy === now.getFullYear() && mm >= now.getMonth() + 1);
+    } },
+    { id: 'co-cvv',       errId: 'err-cvv',        test: v => /^\d{3}$/.test(v.trim()) },
   ];
 
   checks.forEach(c => {
@@ -412,4 +425,9 @@ function renderConfirmationPage() {
 /* ══════════════════════════════════════════
    INIT
 ══════════════════════════════════════════ */
-showPage('login');
+if (sessionStorage.getItem('techshop_logged_in') === 'true') {
+  isLoggedIn = true;
+  showPage('products');
+} else {
+  showPage('login');
+}

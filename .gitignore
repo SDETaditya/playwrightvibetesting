@@ -9,3 +9,15 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Playwright
+/playwright/.auth/
+
+# Local Playwright MCP server
+.playwright-mcp/
+
+# Personal notes / working files
+exploration-notes.md
+
+# Optional: package-lock.json (uncomment if you don't want to commit lockfile)
+# package-lock.json
